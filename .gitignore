@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables / secrets
+.env
+.env.*
+
+# Streamlit / local tooling
+.streamlit/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Not used in this Python project
+node_modules/
+package-lock.json
