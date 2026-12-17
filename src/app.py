@@ -3,14 +3,17 @@
 import os
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
-from langchain_community.document_loaders import WebBaseLoader
+from html import escape
+from bs4 import BeautifulSoup
+from langchain_core.documents import Document
+from web_source import fetch_html
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain.chains import create_retrieval_chain
-from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains import create_retrieval_chain
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 
 
 load_dotenv()
@@ -247,8 +250,8 @@ add_custom_css()
 
 def get_vectorstore_from_url(url):
     # get the text in document form
-    loader = WebBaseLoader(url)
-    document = loader.load()
+    page = BeautifulSoup(fetch_html(url), "html.parser")
+    document = [Document(page_content=page.get_text(" ", strip=True), metadata={"source": url})]
     
     # split the document into chunks
     text_splitter = RecursiveCharacterTextSplitter()
@@ -272,7 +275,7 @@ def get_conversational_rag_chain(retriever_chain, chat_model):
         top_k=40,
         max_output_tokens=512,
         max_retries=0,
-        convert_system_message_to_human=True
+
     )
     
     prompt = ChatPromptTemplate.from_messages([
@@ -420,7 +423,7 @@ else:
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = []
     if st.session_state.get("loaded_website_url") != website_url:
-        st.session_state.loaded_website_url = website_url
+        st.session_state.loaded_website_url = None
         st.session_state.chat_history = []
         if "vector_store" in st.session_state:
             del st.session_state.vector_store
@@ -428,9 +431,10 @@ else:
         with st.spinner("🔄 Loading and processing website..."):
             try:
                 st.session_state.vector_store = get_vectorstore_from_url(website_url)
+                st.session_state.loaded_website_url = website_url
                 st.success("✅ Website loaded successfully!")
             except Exception as e:
-                st.error(f"❌ Error loading website: {str(e)}")
+                st.error("Could not index the page. Use a direct public HTTPS HTML URL and check model access.")
                 st.stop()
 
     # Chat display with better styling
@@ -440,7 +444,7 @@ else:
             <span style='font-size: 1.2rem;'>📌</span>
             <div>
                 <span style='color: #1e3a8a; font-weight: 600;'>Current Website:</span><br>
-                <span style='color: #475569; font-size: 0.9rem; word-break: break-all;'>""" + website_url + """</span>
+                <span style='color: #475569; font-size: 0.9rem; word-break: break-all;'>""" + escape(website_url) + """</span>
             </div>
         </div>
     </div>
@@ -488,7 +492,7 @@ else:
                         "Set `GEMINI_CHAT_MODEL=models/gemini-2.5-flash` in `.env`."
                     )
                 else:
-                    response = f"❌ Error generating response: {error_text}"
+                    response = "Unable to generate an answer. Check model configuration."
 
         st.session_state.chat_history.append(AIMessage(content=response))
         st.rerun()

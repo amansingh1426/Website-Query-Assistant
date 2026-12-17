@@ -1,5 +1,22 @@
 # Website Query Assistant
 
+[![CI](https://github.com/amansingh1426/Website-Query-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/amansingh1426/Website-Query-Assistant/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Ask questions about one public HTML page. Supply a direct HTTPS address on port 443. Redirects, non-public destinations and pages over 2 MB are rejected. Only submit content you may share with the model provider.
+
+```mermaid
+flowchart TD
+    HTTPS --> Loader
+    Loader --> Chunks
+    Chunks --> FAISS
+    Question --> FAISS
+    FAISS --> Gemini
+    Gemini --> Streamlit
+```
+
+[Verification guide](docs/verification.md) · [Model card](docs/MODEL_CARD.md)
+
+
 Website Query Assistant is a Streamlit-based Retrieval-Augmented Generation (RAG) app that lets you chat with any public webpage.
 
 You provide a website URL, the app extracts and chunks the page content, builds embeddings with Google Gemini, stores vectors in FAISS, and answers questions grounded in that page.
@@ -15,7 +32,7 @@ You provide a website URL, the app extracts and chunks the page content, builds 
 
 ## Tech Stack
 
-- Python 3.11+
+- Python 3.12
 - Streamlit
 - LangChain
 - Google Gemini API (`langchain-google-genai` + `google-generativeai`)
@@ -37,7 +54,7 @@ Website Query Assistant/
 
 ## How It Works
 
-1. Load webpage content using `WebBaseLoader`
+1. Load webpage content using the restricted HTTPS loader
 2. Split content into chunks with `RecursiveCharacterTextSplitter`
 3. Generate embeddings using Gemini embedding model
 4. Store vectors in FAISS
@@ -46,11 +63,13 @@ Website Query Assistant/
 
 ## Setup
 
+Use Python 3.12 with the included constraints.
+
 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
-cd "Website Query Assistant"
+git clone https://github.com/amansingh1426/Website-Query-Assistant.git
+cd Website-Query-Assistant
 ```
 
 2. Create and activate a virtual environment
@@ -134,6 +153,6 @@ If you switch to a new URL, the app resets context and rebuilds the vector store
 
 Contributions are welcome. Open an issue first to discuss major changes.
 
-## License
+## License and contact
 
-Add your preferred license file (for example MIT) before publishing.
+[MIT](LICENSE) for original code. External models, data and media retain their own terms. [Aman Kumar Singh](https://github.com/amansingh1426) · [Report an issue](https://github.com/amansingh1426/Website-Query-Assistant/issues)
