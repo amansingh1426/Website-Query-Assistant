@@ -32,7 +32,7 @@ You provide a website URL, the app extracts and chunks the page content, builds 
 
 ## Tech Stack
 
-- Python 3.11+
+- Python 3.12
 - Streamlit
 - LangChain
 - Google Gemini API (`langchain-google-genai` + `google-generativeai`)
@@ -62,6 +62,8 @@ Website Query Assistant/
 6. Generate a grounded answer with Gemini chat model
 
 ## Setup
+
+Use Python 3.12 with the included constraints.
 
 1. Clone the repository
 
