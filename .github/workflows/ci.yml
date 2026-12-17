@@ -19,3 +19,5 @@ jobs:
           python -m compileall -q src
           pip install -r requirements.txt
           pip check
+          docker build -t rag .
+          docker run --rm -e PYTHONPATH=/app/src rag python -c "from streamlit.testing.v1 import AppTest; app=AppTest.from_file('src/app.py').run(timeout=45); assert not app.exception"
